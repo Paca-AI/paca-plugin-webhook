@@ -1,0 +1,15 @@
+# A webhook receiver for the specs, reached by the plugin as
+# https://webhook.e2e.test on the stack's "external" network.
+services:
+  webhook-receiver:
+    image: oven/bun:1.2.23-alpine
+    command: ["bun", "/app/receiver.ts"]
+    volumes:
+      - ${PLUGIN_E2E_DIR}/receiver.ts:/app/receiver.ts:ro
+      - ${E2E_CERT_DIR}:/certs:ro
+    ports:
+      # Where the specs read what was received.
+      - "127.0.0.1:9445:8080"
+    networks:
+      e2e-external:
+        aliases: [webhook.e2e.test]
